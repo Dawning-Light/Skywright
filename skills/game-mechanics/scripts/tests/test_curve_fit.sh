@@ -239,8 +239,11 @@ refuses "fit with an unknown option" fit --model linear --points "$L" --degree 2
 # `node` is deliberately absent from this list: the script's usage text has to
 # say which economy-graph node the output is written into, and that mention is
 # not a Node.js invocation.
+# No `-F` here: GNU grep 3.0, which Git Bash ships, matches `nc` inside
+# `bestnc` when `-w` and `-F` are combined and no locale is set. The names are
+# plain letters and digits, so they mean the same as regular expressions.
 for banned in python python3 perl ruby jq bc dc curl wget nc ssh pip npm; do
-  if grep -qwF -- "$banned" "$CF"; then
+  if grep -qw -- "$banned" "$CF"; then
     echo "FAIL $CF: reaches for a banned tool: '$banned'"; fail=1
   fi
 done
