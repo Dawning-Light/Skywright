@@ -11,7 +11,7 @@ project's* `design/` directory — never into this repository. This skill is
 the schema's root in MDA's sense: mechanics is the only layer a designer
 directly authors (dynamics emerge from mechanics in play; aesthetics emerge
 from dynamics in a player's experience), so no field anywhere in either shape
-below is named for a dynamic or an aesthetic — no `fun`, no `feel`, no
+is named for a dynamic or an aesthetic — no `fun`, no `feel`, no
 `engagement`. What a mechanic *does* is authorable and goes in the schema;
 what playing it *feels like* is an emergent property this schema does not
 try to capture.
@@ -158,7 +158,8 @@ constrains it — it cites that record with one of the typed wikilinks
 restating the fact. `parent`, `children`, `part_of`, and `parts` stay bare
 slugs in the frontmatter; the wikilink forms are for body prose.
 
-The same rule governs `economy.md`'s prose notes, below. A phrase like "see
+The same rule governs the prose notes in `design/economy.md`, whose shape
+`references/economy.md` defines. A phrase like "see
 `fame`" or "the `quests` mechanic entry" is not that citation — it's a
 backtick-wrapped name, which `game-authoring`'s citation rule says
 `game-gdd`'s render never parses as a reference, so it neither resolves nor
@@ -173,8 +174,10 @@ itself as `[[mechanic:<slug>]]`, `[[pillar:<slug>]]`, `[[node:<id>]]`, etc.
 Everything about `design/economy.md` lives in `references/economy.md`: the
 node, connection, and family rules, family detection, `economy-tool`, and
 fitting a `value_progression` with `curve-fit.sh`. **Read that file in full
-before the first question about a resource, and before any write to
-`design/economy.md`**, a `state` connection that records a modulation
-included. None of its rules are restated here, and a graph written without
-it will be wrong. A session that only writes mechanic entries doesn't need
-it: citing a node or a connection with a wikilink is no reason to open it.
+before the first question about a resource, before checking or interpreting
+an existing `design/economy.md`, and before any write to it**, a `state`
+connection that records a modulation included. None of its rules are
+restated here, and a graph read or written without it will be wrong. A
+session that only writes mechanic entries doesn't need it: citing a node or
+a connection with a wikilink, or looking up the id to cite, is no reason to
+open it.
