@@ -305,8 +305,10 @@ prints each body line still naming the old id; rewrite each, per
 `game-authoring`, before the next render — a `## <old-id>` heading left
 behind resolves to nothing. `economy-tool validate` checks the whole file,
 body headings included, without writing, and notes each `state` connection
-still missing its `subtype`. Other records cite nodes, families, and
-connections too; `game-gdd`'s `scripts/find_references.py` lists them.
+still missing its `subtype` and each `resource` connection that touches a
+`trader` or `converter` and names no `resource`. Other records cite nodes,
+families, and connections too; `game-gdd`'s `scripts/find_references.py`
+lists them.
 
 ## Fitting a value progression
 
