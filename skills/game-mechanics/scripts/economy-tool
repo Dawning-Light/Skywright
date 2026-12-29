@@ -323,6 +323,16 @@ def type_of(fields, ref):
     return ""
 
 
+def multi_resource_end(fields, src, dst):
+    """The first of ``src`` and ``dst`` that names a trader, a converter, or a
+    family of either, so a ``resource`` connection between them must name what
+    moves; ``""`` when neither does."""
+    for ref in (src, dst):
+        if type_of(fields, ref) in MULTI_RESOURCE_TYPES:
+            return ref
+    return ""
+
+
 def canonical_problem(doc):
     """Why ``doc``'s frontmatter is not in the canonical form the serializer
     writes, or None when writing it back unchanged reproduces it exactly."""
@@ -530,12 +540,12 @@ def new_connection(fields, args):
                 "connection." % args.id
             )
         if not args.resource:
-            multi = [r for r in (src, dst) if type_of(fields, r) in MULTI_RESOURCE_TYPES]
+            multi = multi_resource_end(fields, src, dst)
             if multi:
                 raise ToolError(
                     "connection `%s`: a `resource` connection touching a trader "
                     "or converter (`%s`) must name what moves, with "
-                    "`--resource`." % (args.id, multi[0])
+                    "`--resource`." % (args.id, multi)
                 )
     else:
         if args.resource:
@@ -752,6 +762,17 @@ def cmd_validate(args, now):
                 "`subtype` — valid, but not yet classified; classify it with "
                 "`game-mechanics`." % rid(conn)
             )
+    for conn in economy["connections"]:
+        kind = as_text(conn.get("kind", "")).strip()
+        if kind == "resource" and not as_text(conn.get("resource", "")).strip():
+            multi = multi_resource_end(economy, end_ref(conn, "from"), end_ref(conn, "to"))
+            if multi:
+                print(
+                    "note: connection `%s` touches `%s`, a trader or converter, "
+                    "but has no `resource` naming what moves; ask the owner what "
+                    "it carries, then remove it and add it again with "
+                    "`--resource`." % (rid(conn), multi)
+                )
     problem = canonical_problem(doc)
     if problem:
         print("note: %s; mutating commands refuse this file until it is." % problem)

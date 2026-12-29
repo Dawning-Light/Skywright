@@ -41,6 +41,30 @@ connections:
 Where ore comes from.
 """
 
+# One connection fills `%s`; each `validate` test supplies its own.
+MULTI_RESOURCE = """---
+nodes:
+  - id: gold
+    type: pool
+  - id: ingots
+    type: pool
+  - id: shop
+    type: trader
+  - id: forge
+    type: converter
+  - id: stall-a
+    type: trader
+  - id: stall-b
+    type: trader
+families:
+  - family: stalls
+    type: trader
+    members: [stall-a, stall-b]
+connections:
+  - %s
+---
+"""
+
 
 def read(path):
     with open(path, "r", encoding="utf-8", newline="") as handle:
@@ -566,6 +590,52 @@ class ValidateTests(ToolCase):
         code, _, err = self.run_tool("validate")
         self.assertEqual(code, 1)
         self.assertIn("has no `id`", err)
+
+    def validate_connection(self, connection):
+        """Validate a graph with one extra ``connection``, which must leave the
+        file valid and unchanged; returns the tool's output."""
+        self.use_text(MULTI_RESOURCE % connection)
+        code, out, _ = self.run_tool("validate")
+        self.assertEqual(code, 0)
+        self.assertIn("design/economy.md is valid (nodes: 6, connections: 1, families: 1).\n", out)
+        self.assertEqual(read(self.path), self.before)
+        return out
+
+    def test_missing_resource_into_a_trader_is_noted(self):
+        out = self.validate_connection("{ id: spend, from: gold, to: shop, kind: resource }")
+        self.assertIn(
+            "note: connection `spend` touches `shop`, a trader or converter, but "
+            "has no `resource` naming what moves; ask the owner what it carries, "
+            "then remove it and add it again with `--resource`.\n",
+            out,
+        )
+
+    def test_missing_resource_out_of_a_converter_is_noted(self):
+        out = self.validate_connection("{ id: sale, from: forge, to: gold, kind: resource }")
+        self.assertIn("note: connection `sale` touches `forge`, a trader or converter", out)
+
+    def test_missing_resource_at_a_family_of_traders_is_noted(self):
+        out = self.validate_connection('{ id: spend, from: gold, to: "@stalls", kind: resource }')
+        self.assertIn("note: connection `spend` touches `@stalls`, a trader or converter", out)
+
+    def test_named_resource_is_not_noted(self):
+        for connection in (
+            "{ id: spend, from: gold, to: shop, kind: resource, resource: gold }",
+            "{ id: sale, from: forge, to: gold, kind: resource, resource: gold }",
+            '{ id: spend, from: gold, to: "@stalls", kind: resource, resource: gold }',
+        ):
+            with self.subTest(connection=connection):
+                self.assertNotIn("note:", self.validate_connection(connection))
+
+    def test_state_connection_touching_a_trader_has_no_resource_note(self):
+        out = self.validate_connection(
+            "{ id: haggle, from: gold, to: shop, kind: state, subtype: node-modifier }"
+        )
+        self.assertNotIn("note:", out)
+
+    def test_missing_resource_between_pools_is_not_noted(self):
+        out = self.validate_connection("{ id: melt, from: gold, to: ingots, kind: resource }")
+        self.assertNotIn("note:", out)
 
 
 class DetectFamiliesTests(ToolCase):
